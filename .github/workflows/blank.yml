@@ -1,0 +1,58 @@
+
+name: PC Virtual Windows Style
+
+on:
+  workflow_dispatch:
+
+jobs:
+  virtual-pc:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+
+    steps:
+      - name: Atualizar Linux
+        run: |
+          sudo apt update
+          sudo apt upgrade -y
+
+      - name: Instalar programas
+        run: |
+          sudo apt install -y xfce4
+          sudo apt install -y xfce4-goodies
+          sudo apt install -y xrdp
+          sudo apt install -y dbus-x11
+          sudo apt install -y curl
+          sudo apt install -y wget
+          sudo apt install -y firefox
+          sudo apt install -y thunar
+
+      - name: Configurar área de trabalho
+        run: |
+          echo "startxfce4" > ~/.xsession
+          sudo systemctl enable xrdp
+          sudo systemctl restart xrdp
+
+      - name: Criar usuário
+        run: |
+          sudo useradd -m virtualpc
+          sudo usermod -aG sudo virtualpc
+          echo "virtualpc:${{ secrets.PC_PASSWORD }}" | sudo chpasswd
+
+      - name: Configurar resolução
+        run: |
+          sudo sed -i \
+          's/max_bpp=32/max_bpp=24/' \
+          /etc/xrdp/xrdp.ini
+
+      - name: Verificar serviços
+        run: |
+          sudo systemctl status xrdp
+          echo "Desktop instalado!"
+          echo "PC virtual preparado!"
+
+      - name: Manter PC ligado
+        run: |
+          echo "Iniciando ambiente virtual..."
+          while true; do
+            sleep 60
+          done
